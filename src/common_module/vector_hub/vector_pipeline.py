@@ -18,7 +18,7 @@ Notes:
   - VECTOR_SIZE must match the embedding model; schema must exist before table init
     (use create_schema=True on first setup, or ensure_schema()).
 
-Env (via PostgresSettings): POSTGRES_*, SCHEMA_NAME, TABLE_NAME, VECTOR_SIZE,
+Env (via VectorPostgresSettings): POSTGRES_*, SCHEMA_NAME, TABLE_NAME, VECTOR_SIZE,
 POSTGRES_POOL_*, HNSW_INDEX_NAME
 
 Docs: https://docs.langchain.com/oss/python/integrations/vectorstores/pgvectorstore
@@ -31,7 +31,7 @@ from langchain_postgres.v2.indexes import HNSWIndex
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.schema import CreateSchema
 
-from common_module.vector_hub.postgres_office import PostgresSettings
+from common_module.vector_hub.postgres_office import VectorPostgresSettings
 
 
 class VectorStorePipeline:
@@ -48,10 +48,10 @@ class VectorStorePipeline:
         """Return shared AsyncEngine pool (created once, then reused)."""
         if cls._async_engine is None:
             cls._async_engine = create_async_engine(
-                PostgresSettings.connection_string(),
-                pool_size=PostgresSettings.pool_size(),
-                max_overflow=PostgresSettings.max_overflow(),
-                pool_timeout=PostgresSettings.pool_timeout(),
+                VectorPostgresSettings.connection_string(),
+                pool_size=VectorPostgresSettings.pool_size(),
+                max_overflow=VectorPostgresSettings.max_overflow(),
+                pool_timeout=VectorPostgresSettings.pool_timeout(),
             )
         return cls._async_engine
 
@@ -80,8 +80,8 @@ class VectorStorePipeline:
         if cls._store is None:
             cls._store = await PGVectorStore.create(
                 engine=cls.pg_engine(),
-                table_name=PostgresSettings.table_name(),
-                schema_name=PostgresSettings.schema_name(),
+                table_name=VectorPostgresSettings.table_name(),
+                schema_name=VectorPostgresSettings.schema_name(),
                 embedding_service=embedding,
             )
         return cls._store
@@ -91,16 +91,16 @@ class VectorStorePipeline:
         """CREATE SCHEMA IF NOT EXISTS for SCHEMA_NAME (SQLAlchemy CreateSchema)."""
         async with cls.async_engine().begin() as conn:
             await conn.execute(
-                CreateSchema(PostgresSettings.schema_name(), if_not_exists=True)
+                CreateSchema(VectorPostgresSettings.schema_name(), if_not_exists=True)
             )
 
     @classmethod
     async def init_table(cls) -> None:
         """Create the vectorstore table via PGEngine.ainit_vectorstore_table."""
         await cls.pg_engine().ainit_vectorstore_table(
-            table_name=PostgresSettings.table_name(),
-            vector_size=PostgresSettings.vector_size(),
-            schema_name=PostgresSettings.schema_name(),
+            table_name=VectorPostgresSettings.table_name(),
+            vector_size=VectorPostgresSettings.vector_size(),
+            schema_name=VectorPostgresSettings.schema_name(),
         )
 
     @classmethod
@@ -169,18 +169,18 @@ class VectorStorePipeline:
     @classmethod
     async def apply_hnsw(cls, name: str | None = None, **kwargs) -> None:
         """Create HNSW index (prefer after first bulk load). Name from .env if omitted."""
-        name = name or PostgresSettings.hnsw_index_name()
+        name = name or VectorPostgresSettings.hnsw_index_name()
         await cls.store().aapply_vector_index(HNSWIndex(name=name, **kwargs))
 
     @classmethod
     async def reindex(cls, name: str | None = None) -> None:
         """Rebuild an existing HNSW index (optional maintenance; not required per insert)."""
-        await cls.store().areindex(name or PostgresSettings.hnsw_index_name())
+        await cls.store().areindex(name or VectorPostgresSettings.hnsw_index_name())
 
     @classmethod
     async def drop_index(cls, name: str | None = None) -> None:
         """Drop the HNSW index by name (default: HNSW_INDEX_NAME)."""
-        await cls.store().adrop_vector_index(name or PostgresSettings.hnsw_index_name())
+        await cls.store().adrop_vector_index(name or VectorPostgresSettings.hnsw_index_name())
 
     # --- cleanup ---
 
