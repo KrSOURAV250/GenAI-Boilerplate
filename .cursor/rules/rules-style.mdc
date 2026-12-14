@@ -1,0 +1,14 @@
+---
+description: Prefer principle-first, stack-agnostic rules and skills. Avoid example bias.
+alwaysApply: true
+---
+
+# Rules and skills style
+
+Applies when creating or editing **rules** (`.cursor/rules/*.mdc`) and **skills** (`.cursor/skills/**/SKILL.md` and supporting skill files).
+
+- Prefer **generalized, principle-first** guidance over project-specific or domain-tied examples.
+- Avoid **example bias**: do not hard-code repo paths, package names, hubs, vendors, frameworks, or stack details unless the user explicitly asks for project-specific conventions.
+- State principles and constraints directly; do not illustrate with sample contrasts, vignettes, or invented scenarios unless the user asks.
+- Keep rules and skills actionable and concise; add examples only when they stay stack-agnostic and the user wants them.
+- If guidance must be project-specific, say so and scope it (globs / named packages / skill triggers) rather than mixing it into general design guidance.
