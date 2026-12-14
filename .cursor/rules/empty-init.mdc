@@ -1,0 +1,11 @@
+---
+description: Keep Python package __init__.py files empty
+globs: "**/__init__.py"
+alwaysApply: true
+---
+
+# Empty `__init__.py`
+
+- Keep package `__init__.py` files empty.
+- Do not add `__all__`, re-exports, or convenience imports.
+- Import from the concrete submodule that defines the symbol.
