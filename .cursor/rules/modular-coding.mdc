@@ -1,0 +1,49 @@
+---
+description: Modular, loosely coupled code following DRY and SOLID. Apply when writing or refactoring code.
+alwaysApply: true
+---
+
+# Modular coding (DRY + SOLID)
+
+Prefer small, single-purpose units with clear boundaries. Extract when duplication or a second implementation appears — not before. Do not invent layers, interfaces, or config for a single caller.
+
+## Modular + loose coupling
+
+- One module/package = one concern.
+- Depend on a neighbor’s public API, not its internals or private helpers.
+- Pass dependencies in (args/constructor); avoid globals and shared mutable sibling state.
+- Keep feature-specific code in its feature package; put only truly shared code in a common/shared package.
+- Prefer direct imports of the defining module over barrel/re-export indirection.
+
+```text
+❌ Tight: import private helpers; mutate global/sibling clients; reach across layers
+✅ Loose: call public APIs; inject collaborators; own only your concern
+```
+
+## DRY
+
+- Same logic in 2+ places → one shared helper at the lowest common package.
+- Same magic values in 2+ places → one named constant or settings source.
+- Do not DRY speculative similarity; copy until the pattern is real.
+- Fix behavior once in the shared place; update callers as needed.
+
+## SOLID (practical)
+
+| Letter | Rule |
+|--------|------|
+| **S** | One reason to change per unit. Split unrelated responsibilities. |
+| **O** | Extend via new units or composition; avoid editing a stable core for every variant. |
+| **L** | Substitutes honor the same contract (inputs, outputs, errors); no surprise narrowing. |
+| **I** | Small focused surfaces over one mega-type that every caller only partly uses. |
+| **D** | High-level flow depends on injected/abstract collaborators, not hard-wired concretes. Introduce an abstraction only when multiple implementations exist or are required. |
+
+```text
+❌ One unit owns transport + domain + persistence; constructs concrete vendors inline
+✅ Compose small units; receive collaborators; swap implementations at the edge
+```
+
+## Before you finish a change
+
+- Can this unit be understood without opening many unrelated ones?
+- Would swapping an external dependency touch only one boundary module?
+- Is non-trivial logic duplicated elsewhere that should be shared?
