@@ -73,7 +73,3 @@ class VectorPostgresSettings(PostgresSettings):
         cls._table_name = None
         cls._vector_size = None
         cls._hnsw_index_name = None
-
-
-# Backward-compatible alias for existing imports.
-PostgresSettings = VectorPostgresSettings
